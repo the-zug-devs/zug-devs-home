@@ -1,0 +1,19 @@
+# Secrets and local config — never commit real values
+.env
+.env.*
+!.env.example
+*.secret
+*secret*
+credentials*
+*.pem
+*.key
+
+# Runtime state
+*.state
+*.log
+*.lock
+.printed
+*-printed
+__pycache__/
+*.pyc
+.DS_Store

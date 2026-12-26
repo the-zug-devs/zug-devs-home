@@ -1,0 +1,11 @@
+[Unit]
+Description=Print today's daily paper from cloud storage
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# Point ExecStart at wherever you installed the script, and put
+# real configuration in the EnvironmentFile (never committed).
+EnvironmentFile=-%h/.config/daily-paper/env
+ExecStart=%h/bin/print_daily_paper.sh

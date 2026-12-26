@@ -1,0 +1,18 @@
+[Unit]
+Description=Poll cloud storage for today's daily paper
+
+[Timer]
+# Every 5 minutes through the morning window when the edition
+# lands, every 30 minutes otherwise (catch-up, never a busy loop).
+# NOTE the syntax: "06:50,55:00" means 06:50 and 06:55. A range
+# like "06:50..11:55/5:00" is INVALID systemd syntax and is
+# silently dropped — validate with systemd-analyze (see README).
+OnCalendar=*-*-* 06:50,55:00
+OnCalendar=*-*-* 07..11:00/5:00
+OnCalendar=*-*-* 00..06:00/30:00
+OnCalendar=*-*-* 12..23:00/30:00
+Unit=daily-paper-print.service
+Persistent=false
+
+[Install]
+WantedBy=timers.target
