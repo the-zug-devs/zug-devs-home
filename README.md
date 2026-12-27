@@ -7,8 +7,8 @@ any other production system: versioned, reviewed, and reproducible.
 Starting small, with printing:
 
 - [`printing/`](printing/) — a Raspberry Pi that polls cloud storage
-  for a daily paper (a two-page PDF newspaper) and prints it exactly
-  once, unattended, every morning.
+  for The Daily Martin (a personal two-page PDF morning newspaper)
+  and prints it exactly once, unattended, every morning.
 
 More of the house (Home Assistant, network design, ops runbooks) may
 land here over time.

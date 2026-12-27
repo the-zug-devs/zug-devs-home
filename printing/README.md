@@ -1,8 +1,9 @@
 # Printing
 
-Unattended printing from a Raspberry Pi: a daily paper — a two-page
-PDF newspaper, generated elsewhere and uploaded to cloud storage —
-prints itself every morning, exactly once.
+Unattended printing from a Raspberry Pi: The Daily Martin — a
+personal two-page PDF morning newspaper, generated elsewhere and
+uploaded to cloud storage — prints itself every morning, exactly
+once.
 
 ## How it works
 

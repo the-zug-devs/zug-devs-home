@@ -2,7 +2,11 @@
 
 ## ⛔ HARD RULE — PUBLIC REPO: NOTHING PERSONAL IN SOURCE
 
-**Source code contains NOTHING personal. Ever. No exceptions.**
+**Source code contains NOTHING personal. Ever.**
+One named exception, granted by the owner Dec 26, 2026: the name
+**"The Daily Martin"** (the personal morning newspaper this repo's
+printing pipeline serves) may appear in docs. That exception covers
+the name only — all other personal-info prohibitions stand in full.
 Real names, values, targets, cadences, dates, and household details
 live **outside this repo** — in local config, environment variables,
 or private systems — never in scripts, docs, examples, or tests.
