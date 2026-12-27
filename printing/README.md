@@ -74,6 +74,23 @@ Rules that prevent a repeat:
   watch it print, confirm a second poll does *not* reprint)
   before trusting it unattended.
 
+## Tests
+
+The print script has a black-box [bats](https://github.com/bats-core/bats-core)
+suite in [`daily-paper/tests/`](daily-paper/tests/). Every external
+dependency (`rclone`, `lp`, `lpstat`, `pdfinfo`, `date`, `sleep`) is
+a PATH stub, so it needs no printer, no cloud remote, and no
+waiting. It locks down the silent-failure logic: not-uploaded exits
+quietly, hash dedupe skips, `--force` and revised editions reprint,
+wrong page count refuses, print failure or a stuck queue never marks
+the edition printed, state is written only after the job leaves the
+queue, and every timer `OnCalendar=` line parses.
+
+```sh
+sudo apt install bats shellcheck   # Debian/Ubuntu
+bats printing/daily-paper/tests/
+```
+
 ## Printer maintenance pattern
 
 Weak black output with plentiful ink usually means a partly

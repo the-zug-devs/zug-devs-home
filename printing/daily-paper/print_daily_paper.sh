@@ -86,6 +86,12 @@ fi
 
 # Print, retrying up to 3 times; poll CUPS until the job completes.
 # Monochrome, Letter, duplex long-edge; adjust options to your queue.
+# Herestring, not a pipe: grep -q in a pipefail pipeline races
+# (SC2337) and can report "not queued" for a job still printing.
+job_queued() {
+  grep -q "^$1 " <<< "$(lpstat -o "$PRINTER_QUEUE" 2>/dev/null)"
+}
+
 printed=0
 for attempt in 1 2 3; do
   JOB="$(lp -d "$PRINTER_QUEUE" -o ColorModel=Gray -o PageSize=Letter \
@@ -93,12 +99,12 @@ for attempt in 1 2 3; do
         | awk '{print $4}')"
   if [ -n "$JOB" ]; then
     waited=0
-    while lpstat -o "$PRINTER_QUEUE" 2>/dev/null | grep -q "^$JOB "; do
+    while job_queued "$JOB"; do
       sleep 5
       waited=$((waited + 5))
       [ "$waited" -ge 180 ] && break
     done
-    if ! lpstat -o "$PRINTER_QUEUE" 2>/dev/null | grep -q "^$JOB "; then
+    if ! job_queued "$JOB"; then
       printed=1
       break
     fi
