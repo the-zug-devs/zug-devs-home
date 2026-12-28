@@ -1,0 +1,38 @@
+# Paste into the-zug-devs/zug-devs-home at .github/workflows/ci.yml
+# (Muse's GitHub App has no workflows permission, so this file is
+# committed by hand.)
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  printing-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install bats and shellcheck
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bats shellcheck
+
+      - name: Syntax check
+        run: bash -n printing/daily-paper/print_daily_paper.sh
+
+      - name: Shellcheck
+        run: shellcheck printing/daily-paper/print_daily_paper.sh
+
+      - name: Validate timer expressions
+        run: |
+          grep '^OnCalendar=' printing/daily-paper/daily-paper-print.timer \
+            | cut -d= -f2- \
+            | while IFS= read -r expr; do
+                echo "validating: $expr"
+                systemd-analyze calendar "$expr" > /dev/null
+              done
+
+      - name: Bats suite
+        run: bats printing/daily-paper/tests/
