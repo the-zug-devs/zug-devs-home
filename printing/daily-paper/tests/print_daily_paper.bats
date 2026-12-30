@@ -9,7 +9,9 @@
 #   edition.pdf       bytes rclone copyto delivers
 #   pages             page count pdfinfo reports (default 2)
 #   lp_fail           lp exits nonzero with no job id
-#   job_stuck         lpstat always shows the job queued
+#   job_stuck         lpstat always shows the job queued once submitted
+#   printer_disabled  lpstat -p reports the printer disabled/paused
+#   queue_busy        lpstat -o shows a job queued before this run
 #   lpstat_remaining  lpstat shows the job this many times, then
 #                     the queue drains
 # All values here are invented; the fixed date is fictional.
@@ -41,6 +43,7 @@ EOF
   cat > "$STUB_BIN/lp" <<'EOF'
 #!/usr/bin/env bash
 echo "lp $*" >> "$STUB_DIR/calls.log"
+touch "$STUB_DIR/lp_submitted"
 if [ -f "$STUB_DIR/lp_fail" ]; then
   echo "lp: printer unreachable" >&2
   exit 1
@@ -51,14 +54,28 @@ EOF
   cat > "$STUB_BIN/lpstat" <<'EOF'
 #!/usr/bin/env bash
 if [ -f "$STATE_FILE" ]; then state=present; else state=absent; fi
-echo "lpstat state=$state" >> "$STUB_DIR/calls.log"
-if [ -f "$STUB_DIR/job_stuck" ]; then
+echo "lpstat $* state=$state" >> "$STUB_DIR/calls.log"
+if [ "$1" = "-p" ]; then
+  if [ -f "$STUB_DIR/printer_disabled" ]; then
+    echo "printer paper-printer disabled since Thu Jan 15 07:00:00 2026 - Paused"
+  else
+    echo "printer paper-printer is idle. enabled since Thu Jan 15 07:00:00 2026"
+  fi
+  exit 0
+fi
+# A job queued before this run (e.g. stuck from an earlier poll).
+if [ -f "$STUB_DIR/queue_busy" ]; then
+  echo "paper-printer-42 user 1024 Thu Jan 15 07:00:00 2026"
+  exit 0
+fi
+# The job this run submitted, while it is still queued.
+if [ -f "$STUB_DIR/job_stuck" ] && [ -f "$STUB_DIR/lp_submitted" ]; then
   echo "paper-printer-42 user 1024 Thu Jan 15 07:00:00 2026"
   exit 0
 fi
 remaining=0
 [ -f "$STUB_DIR/lpstat_remaining" ] && remaining="$(cat "$STUB_DIR/lpstat_remaining")"
-if [ "$remaining" -gt 0 ]; then
+if [ "$remaining" -gt 0 ] && [ -f "$STUB_DIR/lp_submitted" ]; then
   echo $((remaining - 1)) > "$STUB_DIR/lpstat_remaining"
   echo "paper-printer-42 user 1024 Thu Jan 15 07:00:00 2026"
 fi
@@ -155,11 +172,27 @@ lp_calls() {
   [ ! -f "$STATE_FILE" ]
 }
 
-@test "job stuck in queue: retries, exit 1, state not updated" {
+@test "job stuck in queue: exactly one submission, exit 1, state not updated" {
   touch "$STUB_DIR/job_stuck"
   run bash "$SCRIPT"
   [ "$status" -eq 1 ]
-  [ "$(lp_calls)" -eq 3 ]
+  [ "$(lp_calls)" -eq 1 ]
+  [ ! -f "$STATE_FILE" ]
+}
+
+@test "printer disabled/paused: no lp call, exit 1, state not updated" {
+  touch "$STUB_DIR/printer_disabled"
+  run bash "$SCRIPT"
+  [ "$status" -eq 1 ]
+  [ "$(lp_calls)" -eq 0 ]
+  [ ! -f "$STATE_FILE" ]
+}
+
+@test "job already queued before this run: no lp call, exit 1, state not updated" {
+  touch "$STUB_DIR/queue_busy"
+  run bash "$SCRIPT"
+  [ "$status" -eq 1 ]
+  [ "$(lp_calls)" -eq 0 ]
   [ ! -f "$STATE_FILE" ]
 }
 
