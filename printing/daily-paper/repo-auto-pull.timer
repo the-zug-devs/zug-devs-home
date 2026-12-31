@@ -1,0 +1,10 @@
+[Unit]
+Description=Pull zug-devs-home updates hourly
+
+[Timer]
+OnCalendar=hourly
+Persistent=true
+Unit=repo-auto-pull.service
+
+[Install]
+WantedBy=timers.target
