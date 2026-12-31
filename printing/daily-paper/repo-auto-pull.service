@@ -1,0 +1,8 @@
+[Unit]
+Description=Fast-forward the zug-devs-home checkout
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash %h/.local/bin/repo-auto-pull.sh

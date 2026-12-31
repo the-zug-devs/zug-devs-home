@@ -5,7 +5,8 @@ Wants=network-online.target
 
 [Service]
 Type=oneshot
-# Point ExecStart at wherever you installed the script, and put
-# real configuration in the EnvironmentFile (never committed).
-EnvironmentFile=-%h/.config/daily-paper/env
-ExecStart=%h/bin/print_daily_paper.sh
+# Runs the script straight from the repo checkout, so an hourly
+# fast-forward pull (repo-auto-pull.timer) is all it takes for a
+# merged fix to reach the machine. Real configuration lives in the
+# gitignored .env beside the script — never committed.
+ExecStart=/bin/bash -c 'set -a; . %h/zug-devs-home/printing/daily-paper/.env; set +a; exec /bin/bash %h/zug-devs-home/printing/daily-paper/print_daily_paper.sh'
